@@ -10,7 +10,6 @@ DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
 
 INSTALLED_APPS = [
-    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -60,14 +59,18 @@ DATABASES = {
     }
 }
 
+# RedisPubSubChannelLayer: sending to a group is a single PUBLISH
 CHANNEL_LAYERS = {
     'default': {
-        'BACKEND': 'channels_redis.core.RedisChannelLayer',
+        'BACKEND': 'channels_redis.pubsub.RedisPubSubChannelLayer',
         'CONFIG': {
-            'hosts': [(os.environ.get('REDIS_HOST', 'redis'), 6379)],
+            'hosts': [f"redis://{os.environ.get('REDIS_HOST', 'redis')}:6379/0"],
         },
     },
 }
+
+# Replies and broadcasts are delivered on the event loop (django-liveview 2.6+)
+LIVEVIEW_ASYNC_CONSUMER = True
 
 AUTH_PASSWORD_VALIDATORS = [
     {

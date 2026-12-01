@@ -14,11 +14,14 @@ services:
     command: >
       sh -c "python manage.py migrate &&
              python manage.py collectstatic --noinput &&
-             daphne -b 0.0.0.0 -p 8000 config.asgi:application"
+             uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --ws-per-message-deflate false"
     volumes:
       - .:/app
     ports:
       - "8000:8000"
+    # Every WebSocket is a file descriptor (default limit: 1024 per process)
+    ulimits:
+      nofile: { soft: 65535, hard: 65535 }
     environment:
       DEBUG: "True"
       SECRET_KEY: "django-insecure-demo-secret-key-change-in-production"
