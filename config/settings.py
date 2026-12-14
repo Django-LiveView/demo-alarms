@@ -10,13 +10,14 @@ DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
 
 INSTALLED_APPS = [
+    # Before django.contrib.staticfiles, so runserver serves WebSockets
+    'django_asgi_realtime',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'channels',
     'liveview',
     'alerts.apps.AlertsConfig',
 ]
@@ -59,18 +60,9 @@ DATABASES = {
     }
 }
 
-# RedisPubSubChannelLayer: sending to a group is a single PUBLISH
-CHANNEL_LAYERS = {
-    'default': {
-        'BACKEND': 'channels_redis.pubsub.RedisPubSubChannelLayer',
-        'CONFIG': {
-            'hosts': [f"redis://{os.environ.get('REDIS_HOST', 'redis')}:6379/0"],
-        },
-    },
-}
-
-# Replies and broadcasts are delivered on the event loop (django-liveview 2.6+)
-LIVEVIEW_ASYNC_CONSUMER = True
+# Django LiveView on django-asgi-realtime, without Channels. PUBSUB is not
+# set: the in-memory backend is enough for a single Uvicorn process
+LIVEVIEW_TRANSPORT = 'realtime'
 
 AUTH_PASSWORD_VALIDATORS = [
     {

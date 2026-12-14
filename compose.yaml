@@ -1,13 +1,4 @@
 services:
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-
   web:
     build: .
     restart: unless-stopped
@@ -26,10 +17,6 @@ services:
       DEBUG: "True"
       SECRET_KEY: "django-insecure-demo-secret-key-change-in-production"
       ALLOWED_HOSTS: "*"
-      REDIS_HOST: redis
-    depends_on:
-      redis:
-        condition: service_healthy
     labels:
       ofelia.enabled: "true"
       ofelia.job-exec.clear-alerts.schedule: "0 0 3 * * *"
